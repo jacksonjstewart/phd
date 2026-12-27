@@ -427,18 +427,6 @@
     text-transform: uppercase; margin-top: 6px;
   }
 
-  button.routine-head {
-    width: 100%; background: none;
-    border: none; border-bottom: 1px solid var(--border);
-    padding: 16px 0; margin: 0;
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    font-family: var(--mono); font-size: 10px; font-weight: 400;
-    letter-spacing: 0.45em; text-transform: uppercase;
-    color: var(--gold);
-    cursor: pointer; text-align: left;
-    transition: color 200ms;
-  }
-  button.routine-head:hover { color: var(--gold-bright); }
 
   /* ============================================================
      NIGHTWING DAILIES — splash-page physique tile group
@@ -895,21 +883,6 @@
     gap: 40px;
     align-items: start;
   }
-  .pp-status {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    padding: 4px 14px;
-    border-radius: 2px;
-    background: rgba(201,161,74,0.1);
-    color: var(--gold-dim);
-    border: 1px solid var(--border);
-    transition: background 0.5s, color 0.5s, border-color 0.5s;
-  }
-  .pp-status.ahead   { background: rgba(42,157,110,0.18); color: rgba(60,210,140,0.95); border-color: rgba(42,157,110,0.4); }
-  .pp-status.ontrack { background: rgba(201,161,74,0.15); color: var(--gold);           border-color: var(--gold-dim); }
-  .pp-status.behind  { background: rgba(192,57,43,0.18);  color: rgba(230,90,70,0.95); border-color: rgba(192,57,43,0.4); }
   .pp-tiles {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -1515,7 +1488,7 @@
   .occ-chip { padding: 3px 9px; border-radius: 2px; border: 1px solid currentColor; }
   .occ-chip.y { color: #f0cc62; } .occ-chip.b { color: #7db2f5; } .occ-chip.g { color: var(--green-bright); } .occ-chip.r { color: #f08a78; }
   .occ-loading { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); }
-  @media (max-width: 900px) { .oc-casc { grid-template-columns: 1fr; } .tm-side { align-items: flex-start; } .tm-goal { text-align: left; } .tm-goal-row, .tm-quest-line, .tm-carry, .tm-weeks { justify-content: flex-start; } .tm-carry > div { align-items: flex-start; } }
+  @media (max-width: 900px) { .oc-casc { grid-template-columns: 1fr; } .tm-side { align-items: flex-start; } .tm-goal { text-align: left; } .tm-quest-line, .tm-carry, .tm-weeks { justify-content: flex-start; } .tm-carry > div { align-items: flex-start; } }
 
   /* ============================================================
      NIGHTWING COMPLETION SPLASH
@@ -2700,8 +2673,6 @@
         .catch(function () {});
     }
   }
-
-  function nwCheckAllDone() { nwRenderPhase(); }
 
   // ---- weights from the Apps Script backend (PHYSIQUE ACADEMY baseline/weekly + first-tab daily) ----
   function nwLoadWeights(attempt) {
