@@ -15,9 +15,9 @@ Single-file personal dashboard (dark doctoral theme) hosted on GitHub Pages. Liv
 
 ## How it works
 
-- **Nightwing Dailies** — five daily tiles, synced across devices through the Apps Script backend. Completing all five opens the weight splash; completing them also unlocks Office.
+- **Daily checklists** — three lists of five that follow the clock: Nightwing (00–08), Dr. Jones (08–16), Nordic Father (16–24); dots switch between them. Synced across devices through the Apps Script backend. Completing Nightwing opens the weight splash and unlocks Office; heat map and streaks are Nightwing-only, the other two are counted on the Statistics page.
 - **Office** — read-only mirror of the *Pers Casc* and *PhD Casc* tabs. Desks unlock when the weekly cascade goal is met (surplus carries forward).
-- **Statistics** — program calendar, consistency, and weight graph.
+- **Statistics** — program calendar, consistency (per phase), and weight graph.
 - **Program dates and weights** come from the Sheet (tab "THE GREAT WINTER": `Start Date`, `End Date`, `Date`/`Weight` columns; tab "PHYSIQUE ACADEMY": `Starting Weight` and the weekly Min/Exact/Max plan). Everything is found by tab name and cell label, so extending the end date or adding rows needs no code change.
 
 ## Updating
