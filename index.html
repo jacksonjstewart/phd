@@ -2478,8 +2478,8 @@
   // Program window. These are only defaults / last-known values — the sheet's "Start Date" and
   // "End Date" cells (THE GREAT WINTER tab) override them on every sync, and the result is cached
   // on this device so the page is right even before (or without) the network.
-  let NW_START = '2026-11-11';
-  let NW_END   = '2027-03-01';   // placeholder until the sheet's End Date loads
+  let NW_START = '2026-12-28';
+  let NW_END   = '2027-03-31';   // placeholder until the sheet's End Date loads
   function nwApplyProgram(start, end, silent) {
     const ok = function (v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v); };
     if (!ok(start) || !ok(end) || start >= end) return false;
