@@ -452,24 +452,27 @@
     z-index: 90;
     width: 236px;
     max-width: calc(100vw - 64px);
+    --ph: 79,214,214; --phb: 143,247,255;                     /* phase colour (rgb) — cyan by default */
     opacity: 0;
     animation: fadeInGreeting 1.6s ease 1.1s forwards;
   }
+  .nw-wrap[data-ph="jones"]  { --ph: 230,140,40; --phb: 255,184,105; }
+  .nw-wrap[data-ph="father"] { --ph: 230,90,80;  --phb: 255,143,132; }
   .nw-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px;
     background: none; border: none; width: 100%;
-    cursor: pointer; padding: 0 0 10px;
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.32em;
-    text-transform: uppercase; color: rgba(143,247,255,0.75);
+    cursor: pointer; padding: 8px 0 4px; min-height: 28px;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: rgba(var(--phb),0.78); transition: color 400ms ease;
   }
   .nw-head-dot {
     width: 5px; height: 5px; border-radius: 50%; flex: 0 0 auto;
-    background: var(--cyan); box-shadow: 0 0 7px rgba(79,214,214,0.8);
+    background: rgb(var(--ph)); box-shadow: 0 0 7px rgba(var(--ph),0.8); transition: background 400ms ease, box-shadow 400ms ease;
     animation: pulse 2.2s ease-in-out infinite;
   }
   .nw-head-label { flex: 1; text-align: left; }
-  .nw-head-chev { font-size: 11px; color: rgba(143,247,255,0.5); transition: transform 280ms ease; }
+  .nw-head-chev { font-size: 11px; color: rgba(var(--phb),0.5); transition: transform 280ms ease; }
   .nw-wrap.collapsed .nw-head-chev { transform: rotate(-90deg); }
   .nw-wrap.nw-instant, .nw-wrap.nw-instant * { transition: none !important; animation-duration: 0s !important; }
   /* Complete state: plain centered title, no dot, no chevron, not clickable */
@@ -477,6 +480,31 @@
   .nw-wrap.nw-complete .nw-head-dot, .nw-wrap.nw-complete .nw-head-chev { display: none; }
   .nw-wrap.nw-complete .nw-head-label { flex: 0 1 auto; text-align: center; }
   .nw-wrap.collapsed .nw-list { max-height: 0; opacity: 0; margin-top: 0; }
+  .nw-wrap.collapsed .nw-phase-done { display: none; }
+  .nw-list.off { display: none; }
+  /* phase dots + caption */
+  .nw-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; min-height: 22px; }
+  .nw-pips { display: flex; align-items: center; margin-left: -6px; }
+  .nw-pip { position: relative; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .nw-pip i { display: block; width: 7px; height: 7px; border-radius: 50%; border: 1.3px solid rgba(var(--c),0.7); background: transparent; box-sizing: border-box; transition: all 280ms ease; }
+  .nw-pip.done i { background: rgb(var(--c)); border-color: rgb(var(--c)); box-shadow: 0 0 6px rgba(var(--c),0.55); }
+  .nw-pip.future i { border-color: rgba(255,255,255,0.28); }
+  .nw-pip.future.on i { border-color: rgba(var(--c),0.7); }
+  .nw-pip.now::after { content: ''; position: absolute; width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(var(--c),0.4); }
+  .nw-pip.on i { width: 9px; height: 9px; box-shadow: 0 0 9px rgba(var(--c),0.85); }
+  .nw-pip.on:not(.done) i { background: rgba(var(--c),0.35); }
+  .nw-pip.late:not(.done) i { animation: nwPipLate 2.4s ease-in-out infinite; }
+  @keyframes nwPipLate { 0%,100% { box-shadow: 0 0 0 0 rgba(var(--c),0.0); } 50% { box-shadow: 0 0 0 4px rgba(var(--c),0.28); } }
+  .nw-pip:focus-visible { outline: 1px solid rgba(var(--c),0.8); }
+  .nw-subcap { font-family: var(--mono); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); text-align: right; white-space: nowrap; }
+  .nw-subcap.warn { color: rgba(var(--phb),0.85); }
+  .nw-phase-done { display: none; text-align: center; padding: 18px 6px 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--green-bright); text-shadow: 0 0 14px rgba(111,224,164,0.4); animation: nwPdIn 600ms ease both; }
+  .nw-phase-done.on { display: block; }
+  @keyframes nwPdIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .nw-wrap.nw-complete .nw-sub { justify-content: center; }
+  .nw-wrap.nw-complete .nw-pips { margin-left: 0; }
+  .nw-wrap.nw-complete .nw-subcap { display: block; }
+  @media (prefers-reduced-motion: reduce) { .nw-pip.late:not(.done) i, .nw-phase-done { animation: none; } }
   .nw-list {
     display: flex; flex-direction: column; gap: 8px;
     max-height: 600px; opacity: 1; margin-top: 2px;
@@ -518,6 +546,18 @@
   }
   .nw-tile.nw-training .nw-box { border-color: rgba(230,140,40,0.75); }
   .nw-tile.nw-training:hover { border-color: #ffb869; box-shadow: 0 0 16px rgba(230,140,40,0.3); }
+  /* Dr. Jones (orange) + Nordic Father (red) tile themes — same shape, different light */
+  .nw-tile.th-o { border-color: rgba(230,140,40,0.5); color: #ffb869; text-shadow: 0 0 10px rgba(255,160,70,0.25); }
+  .nw-tile.th-o .nw-box { border-color: rgba(230,140,40,0.75); }
+  .nw-tile.th-o:hover { border-color: #ffb869; box-shadow: 0 0 16px rgba(230,140,40,0.3); }
+  .nw-tile.th-r { border-color: rgba(230,90,80,0.55); color: #ff8f84; text-shadow: 0 0 10px rgba(255,110,100,0.22); }
+  .nw-tile.th-r .nw-box { border-color: rgba(230,90,80,0.8); }
+  .nw-tile.th-r:hover { border-color: #ff8f84; box-shadow: 0 0 16px rgba(230,90,80,0.3); }
+  /* item 4 (Sauna / Full Hygiene): the tile hosts two buttons — the check, and a quiet swap */
+  .nw-tile.nw-t4 { padding: 0; cursor: default; }
+  .nw-tile .nw-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 11px 6px 11px 13px; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+  .nw-tile .nw-alt { flex: 0 0 auto; background: none; border: 0; padding: 11px 13px 11px 8px; font-family: var(--mono); font-size: 12px; line-height: 1; color: rgba(var(--phb),0.4); cursor: pointer; transition: color 200ms ease, transform 200ms ease; }
+  .nw-tile .nw-alt:hover { color: rgba(var(--phb),0.95); transform: rotate(180deg); }
 
   /* Completion: green flash feedback, then collapse away */
   .nw-tile.nw-done {
@@ -800,7 +840,15 @@
   .nws-cell.missed { background: rgba(198,92,72,0.3); border-color: rgba(198,92,72,0.4); }
   .nws-cell.missed span { color: rgba(255,200,190,0.6); }
   .nws-cell.future { background: rgba(255,255,255,0.03); }
+  .nws-cell.full, .nw-heat-cell.full { box-shadow: 0 0 6px rgba(67,181,124,0.45), inset 0 0 0 1.5px rgba(240,199,94,0.9); }
   .nws-cell.today { outline: 1.5px solid var(--gold-bright); outline-offset: 1px; }
+  /* Acclimatization window (first 8 weeks): gold until the day is earned (green) */
+  .nws-cell.acc, .nw-heat-cell.acc { background: rgba(201,161,74,0.13); border-color: rgba(217,178,90,0.5); }
+  .nws-cell.acc span { color: rgba(240,205,120,0.75); }
+  .acc-note { display: none; margin-top: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-bright); }
+  .acc-note.on { display: block; }
+  .acc-note::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 2px; background: var(--gold-bright); box-shadow: 0 0 8px rgba(217,178,90,0.6); }
+  .nwd .acc-note { margin-top: 6px; font-size: 8.5px; letter-spacing: 0.2em; }
   .nws-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-dim); }
   .nws-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .lg-perfect::before { background: var(--green); } .lg-partial::before { background: rgba(201,161,74,0.5); }
@@ -813,6 +861,10 @@
   .nws-task .nws-bar { grid-column: 1 / -1; height: 4px; }
   .nws-task .nws-bar > i { background: linear-gradient(90deg, #2fb8c9, #8ff7ff); }
   .nws-task.orange .nws-bar > i { background: linear-gradient(90deg, #c8762a, #f0a860); }
+  .nws-task.red .nws-bar > i { background: linear-gradient(90deg, #b8453d, #ff8f84); }
+  .nws-task.red .nws-task-n { color: #ff8f84; }
+  .nws-task.gold .nws-bar > i { background: linear-gradient(90deg, #c9a14a, #f0d98a); }
+  .nws-sep { margin: 6px 0 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--text-faint); }
   .nws-weeks { display: flex; align-items: flex-end; gap: 5px; height: 96px; }
   .nws-wk { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; }
   .nws-wk-bar { width: 100%; border-radius: 2px 2px 0 0; background: rgba(255,255,255,0.06); min-height: 3px; }
@@ -1439,30 +1491,8 @@
   #office .section-inner { max-width: 1120px; }
   .occ-open, .occ-name { white-space: nowrap; }
   .occ-counts { gap: 8px 20px; }
-  .oc-main { display: none; grid-template-columns: minmax(250px, 310px) 1fr; gap: 26px; align-items: start; }
-  #office.unlocked .oc-main { display: grid; }
-  .oc-casc { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; min-width: 0; }
-  /* Office daily checklist — Nightwing tiles, nothing tracked */
-  .ocd { border: 1px solid var(--border); background: rgba(14,14,18,0.62); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .ocd-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 14px; }
-  .ocd-k { font-family: var(--mono); font-size: 9px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); }
-  .ocd-chg { background: none; border: 0; padding: 6px 0; font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-dim); cursor: pointer; min-height: 32px; }
-  .ocd-chg:hover { color: var(--gold-bright); }
-  .ocd-list { display: flex; flex-direction: column; gap: 8px; }
-  .ocd .nw-tile { max-height: 80px; width: 100%; text-align: left; min-height: 44px; }
-  .nw-tile.oc-g { border-color: rgba(60,200,130,0.55); color: #7dffb3; } .nw-tile.oc-g .nw-box { border-color: rgba(60,200,130,0.8); } .nw-tile.oc-g:hover { border-color: #7dffb3; box-shadow: 0 0 16px rgba(60,200,130,0.3); }
-  .nw-tile.oc-r { border-color: rgba(230,90,80,0.55); color: #ff8f84; } .nw-tile.oc-r .nw-box { border-color: rgba(230,90,80,0.8); } .nw-tile.oc-r:hover { border-color: #ff8f84; box-shadow: 0 0 16px rgba(230,90,80,0.3); }
-  .nw-tile.nw-done.oc-g, .nw-tile.nw-done.oc-r, .nw-tile.nw-done.nw-training { border-color: rgba(42,157,110,0.7); color: rgba(180,220,195,0.9); }
-  .ocd-done { text-align: center; padding: 22px 6px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--green-bright); text-shadow: 0 0 14px rgba(111,224,164,0.4); animation: ocdIn 700ms ease both; }
-  @keyframes ocdIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .ocm { position: fixed; inset: 0; z-index: 10020; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2,4,7,0.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .ocm.on { display: flex; }
-  .ocm-box { width: min(380px, 100%); border: 1px solid var(--border); background: rgba(10,10,13,0.96); padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 10px; animation: ocdIn 300ms ease both; }
-  .ocm-box .ocd-k { margin-bottom: 4px; text-align: center; }
-  .ocm-box .nw-tile { justify-content: center; text-align: center; min-height: 48px; max-height: none; }
-  .ocm-box .nw-label { flex: 0 1 auto; }
-  .ocm-box .nw-box { display: none; }
-  @media (prefers-reduced-motion: reduce) { .ocd-done, .ocm-box { animation: none; } }
+  .oc-casc { display: none; grid-template-columns: 1fr 1fr; gap: 26px; }
+  #office.unlocked .oc-casc { display: grid; }
   .occ { border: 1px solid var(--border); background: rgba(14,14,18,0.62); padding: 30px 30px 28px; display: flex; flex-direction: column; gap: 22px; min-height: 360px; }
   .occ-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .occ-name { font-family: var(--mono); font-size: 10px; letter-spacing: 0.45em; text-transform: uppercase; color: var(--gold); }
@@ -1485,7 +1515,6 @@
   .occ-chip { padding: 3px 9px; border-radius: 2px; border: 1px solid currentColor; }
   .occ-chip.y { color: #f0cc62; } .occ-chip.b { color: #7db2f5; } .occ-chip.g { color: var(--green-bright); } .occ-chip.r { color: #f08a78; }
   .occ-loading { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-dim); }
-  @media (max-width: 1100px) { .oc-main { grid-template-columns: 1fr; } }
   @media (max-width: 900px) { .oc-casc { grid-template-columns: 1fr; } .tm-side { align-items: flex-start; } .tm-goal { text-align: left; } .tm-goal-row, .tm-quest-line, .tm-carry, .tm-weeks { justify-content: flex-start; } .tm-carry > div { align-items: flex-start; } }
 
   /* ============================================================
@@ -1594,7 +1623,7 @@
     <div class="nwd-line" id="nwdLine"></div>
     <div class="nwd-graph" id="nwdGraph"></div>
     <div class="nwd-msg" id="nwdMsg"></div>
-    <div class="nwd-prog"><div class="nwd-bar"><i id="nwdBar"></i></div><div class="nwd-prog-cap" id="nwdCap"></div></div>
+    <div class="nwd-prog"><div class="nwd-bar"><i id="nwdBar"></i></div><div class="nwd-prog-cap" id="nwdCap"></div><div class="acc-note" id="nwdAcc"></div></div>
     <button type="button" class="nwd-ack" id="nwdAck">Acknowledged</button>
   </div>
 </div>
@@ -1687,40 +1716,21 @@
     <span class="sg-flake" aria-hidden="true"><svg viewBox="-52 -52 104 104" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(0)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><g transform="rotate(60)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><g transform="rotate(120)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><g transform="rotate(180)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><g transform="rotate(240)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><g transform="rotate(300)"><line x1="0" y1="0" x2="0" y2="-44"/><path d="M0 -14 L-9 -23 M0 -14 L9 -23 M0 -27 L-7 -34 M0 -27 L7 -34"/><path d="M0 -44 L-4 -49 M0 -44 L4 -49"/></g><circle r="3.2" fill="currentColor" stroke="none"/><circle r="13" stroke-width="0.8" opacity="0.55"/></svg></span>
   </h1>
 
-<!-- ========== NIGHTWING DAILIES ==========
-     Five physique/health tiles, isolated from the Office view. Tap to
+<!-- ========== DAILIES (Nightwing / Dr. Jones / Nordic Father) ==========
+     Three five-item lists that follow the clock (00-08 / 08-16 / 16-24), with phase dots to switch. Nightwing's five, isolated from the Office view. Tap to
      complete (green flash, then collapses). Once all five are gone the
      block swaps for a 3-block heat map (Oct 13 2026 – Feb 1 2027) plus
      the weight graph, capped to a slim column, no scrolling. -->
-<div class="nw-wrap" id="nwWrap">
-  <button type="button" class="nw-head" id="nwHeadToggle" aria-expanded="true" aria-controls="nwList">
+<div class="nw-wrap" id="nwWrap" data-ph="night">
+  <button type="button" class="nw-head" id="nwHeadToggle" aria-expanded="true" aria-controls="nwLists">
     <span class="nw-head-dot" aria-hidden="true"></span>
     <span class="nw-head-label">Nightwing Dailies</span>
     <span class="nw-head-chev" id="nwChev" aria-hidden="true">&#9662;</span>
   </button>
+  <div class="nw-sub"><div class="nw-pips" id="nwPips" role="group" aria-label="Daily phases"></div><span class="nw-subcap" id="nwSubCap"></span></div>
 
-  <div class="nw-list" id="nwList">
-    <button type="button" class="nw-tile" data-nw-task="wake-0430">
-      <span class="nw-box" aria-hidden="true"></span>
-      <span class="nw-label">Wake Up at 04:30</span>
-    </button>
-    <button type="button" class="nw-tile" data-nw-task="hydration-supps">
-      <span class="nw-box" aria-hidden="true"></span>
-      <span class="nw-label">Hydration &amp; Supplements</span>
-    </button>
-    <button type="button" class="nw-tile nw-training" data-nw-task="training-complete">
-      <span class="nw-box" aria-hidden="true"></span>
-      <span class="nw-label">Full Training Complete</span>
-    </button>
-    <button type="button" class="nw-tile" data-nw-task="cals-protein">
-      <span class="nw-box" aria-hidden="true"></span>
-      <span class="nw-label">1400 Cals / 120P</span>
-    </button>
-    <button type="button" class="nw-tile" data-nw-task="push-pull-raise">
-      <span class="nw-box" aria-hidden="true"></span>
-      <span class="nw-label">30 / 10 / 20</span>
-    </button>
-  </div>
+  <div class="nw-lists" id="nwLists"></div>
+  <div class="nw-phase-done" id="nwPhaseDone" role="status"></div>
 
   <div class="nw-stats" id="nwStats">
     <div class="nw-hero">
@@ -1780,14 +1790,10 @@
         </div>
       </div>
     </header>
-    <div class="oc-main" id="ocMain">
-      <aside class="ocd" id="ocDaily" aria-label="Office daily checklist"></aside>
-      <div class="oc-casc" id="ocCasc">
-        <div class="occ" id="occPers"><div class="occ-loading">Reading cascade&hellip;</div></div>
-        <div class="occ" id="occPhd"><div class="occ-loading">Reading cascade&hellip;</div></div>
-      </div>
+    <div class="oc-casc" id="ocCasc">
+      <div class="occ" id="occPers"><div class="occ-loading">Reading cascade&hellip;</div></div>
+      <div class="occ" id="occPhd"><div class="occ-loading">Reading cascade&hellip;</div></div>
     </div>
-    <div class="ocm" id="ocModal" role="dialog" aria-modal="true" aria-label="Select a schedule"><div class="ocm-box" id="ocModalBox"></div></div>
 
     <a href="https://jacksonjstewart.github.io/stewardapp/"
        target="_blank" rel="noopener"
@@ -1907,6 +1913,7 @@
           <div class="nws-hero-bar">
             <div class="nws-bar"><i id="nwsDayBar"></i></div>
             <div class="nws-bar-sub" id="nwsRemain"></div>
+            <div class="acc-note" id="nwsAcc"></div>
           </div>
           <div class="nws-hero-stats">
             <div><span class="nws-hv nws-good" id="nwsStreak">&mdash;</span><span class="nws-hl">Streak</span></div>
@@ -2462,7 +2469,36 @@
   // collapses; once all five are gone the block swaps for the stats
   // cascade (3-block heat map + weight graph).
   // ============================================================
-  const NW_TASKS = ['wake-0430', 'hydration-supps', 'training-complete', 'cals-protein', 'push-pull-raise'];
+  // Three daily phases that rotate with the clock. Only Nightwing feeds the "perfect day" / heat map / streaks;
+  // the other two are tracked (synced to the sheet) and reported beside it.
+  const NW_CORE  = ['wake-0430', 'hydration-supps', 'training-complete', 'cals-protein'];
+  const NW_SLOT4 = ['sauna', 'hygiene', 'push-pull-raise'];          // item 4 = Sauna OR Full Hygiene ('push-pull-raise' = retired tile, still counts on old days)
+  const NW_PHASES = [
+    { key: 'night',  name: 'Nightwing Dailies',     short: 'Nightwing',     from: 0,  to: 8,  rgb: '79,214,214', cls: '', items: [
+        { id: 'wake-0430', label: 'Wake Up at 04:30' }, { id: 'hydration-supps', label: 'Hydration & Supplements' },
+        { id: 'training-complete', label: 'Full Training Complete', cls: 'nw-training' },
+        { slot: 'slot4', alt: [{ id: 'sauna', label: 'Sauna' }, { id: 'hygiene', label: 'Full Hygiene Routine' }] },
+        { id: 'cals-protein', label: 'Nutrition Fully Logged' } ] },
+    { key: 'jones',  name: 'Dr. Jones Dailies',     short: 'Dr. Jones',     from: 8,  to: 16, rgb: '230,140,40', cls: 'th-o', items: [
+        { id: 'jn-inbox', label: 'Inboxes Cleared' }, { id: 'jn-finance', label: 'Rapid Finance Check' }, { id: 'jn-schedule', label: 'Review Schedule' },
+        { id: 'jn-canvas', label: 'Canvas Cleared' }, { id: 'jn-journal', label: 'Journal Updated' } ] },
+    { key: 'father', name: 'Nordic Father Dailies', short: 'Nordic Father', from: 16, to: 24, rgb: '230,90,80',  cls: 'th-r', items: [
+        { id: 'nf-phone', label: 'Discard the Phone' }, { id: 'nf-workout', label: 'Evening Workout' }, { id: 'nf-nutrition', label: 'Nutrition Complete' },
+        { id: 'nf-ritual', label: 'Ritual of Attention' }, { id: 'nf-tidy', label: 'Tidy Up' } ] }
+  ];
+  const NW_ALL_IDS = NW_CORE.concat(NW_SLOT4, NW_PHASES[1].items.map(function (x) { return x.id; }), NW_PHASES[2].items.map(function (x) { return x.id; }));
+  function nwHas(arr, id) { return !!arr && arr.indexOf(id) !== -1; }
+  function nwSlot4Done(arr) { return NW_SLOT4.some(function (id) { return nwHas(arr, id); }); }
+  function nwNightComplete(arr) { return NW_CORE.every(function (id) { return nwHas(arr, id); }) && nwSlot4Done(arr); }
+  function nwNightCount(arr) { return NW_CORE.filter(function (id) { return nwHas(arr, id); }).length + (nwSlot4Done(arr) ? 1 : 0); }
+  function nwPhaseDone(ph, arr) {
+    if (ph.key === 'night') return nwNightComplete(arr);
+    return ph.items.every(function (it) { return nwHas(arr, it.id); });
+  }
+  function nwPhaseLeft(ph, arr) {
+    if (ph.key === 'night') return 5 - nwNightCount(arr);
+    return ph.items.filter(function (it) { return !nwHas(arr, it.id); }).length;
+  }
   const NW_PREFILLED_CYCLE = '2026-10-13';                                          // the cycle (by start date) these grandfathered days belong to
   const NW_PREFILLED_DAYS  = ['2026-10-13', '2026-10-14', '2026-10-15', '2026-10-16']; // completed before the tracker existed
   let NW_PREFILLED = NW_PREFILLED_DAYS.slice();                                      // re-evaluated whenever the program window changes
@@ -2520,6 +2556,15 @@
              daysLeft: today > NW_END ? 0 : Math.max(0, total - dayNum + 1), started: today >= NW_START, ended: today > NW_END,
              lastDay: today === NW_END };
   }
+  // Acclimatization window: the first 8 weeks of whatever phase the sheet defines. Fades out on its own.
+  const NW_ACCL_DAYS = 56;
+  function accInfo() {
+    const pi = progInfo(), len = Math.min(NW_ACCL_DAYS, pi.total);
+    const active = pi.started && !pi.ended && pi.dayNum <= len;
+    return { active: active, len: len, day: pi.dayNum, week: Math.ceil(pi.dayNum / 7), weeks: Math.ceil(len / 7), left: len - pi.dayNum };
+  }
+  function accText(a) { return 'Acclimatization \u00b7 week ' + a.week + ' of ' + a.weeks + ' \u00b7 ' + (a.left + 1) + ' day' + (a.left === 0 ? '' : 's') + ' left'; }
+  function accPaint(id) { const e = document.getElementById(id); if (!e) return; const a = accInfo(); e.classList.toggle('on', a.active); e.textContent = a.active ? accText(a) : ''; }
   function progRefresh() {
     const pi = progInfo(), now = new Date();
     _checkinDOW = new Date(NW_START + 'T12:00:00').getDay();                 // weekly check-in = same weekday the program started
@@ -2555,27 +2600,97 @@
     return merged;
   }
 
-  function nwApplyState() {
-    const done = new Set(nwLoadToday());
-    document.querySelectorAll('.nw-tile').forEach(function (tile) {
-      const id = tile.dataset.nwTask;
-      if (done.has(id)) { tile.classList.add('nw-done', 'nw-collapsing'); }
+  // ---------------- three-phase checklist: build, view logic, render ----------------
+  function nwAlt4() { const v = lsGet('nw_alt4'); return v === 'hygiene' ? 'hygiene' : 'sauna'; }
+  function nwTileHTML(ph, it) {
+    if (it.slot) {
+      const cur = nwAlt4(), a = it.alt.filter(function (x) { return x.id === cur; })[0] || it.alt[0], o = it.alt.filter(function (x) { return x.id !== a.id; })[0];
+      return '<div class="nw-tile nw-t4" data-slot="' + it.slot + '"><button type="button" class="nw-main" data-nw-task="' + a.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + a.label + '</span></button>'
+           + '<button type="button" class="nw-alt" aria-label="Switch to ' + o.label + '" title="Switch to ' + o.label + '">&#8644;</button></div>';
+    }
+    return '<button type="button" class="nw-tile ' + (it.cls || ph.cls || '') + '" data-nw-task="' + it.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + it.label + '</span></button>';
+  }
+  function nwBuildLists() {
+    const host = document.getElementById('nwLists'); if (!host) return;
+    host.innerHTML = NW_PHASES.map(function (ph) {
+      return '<div class="nw-list off" data-phase="' + ph.key + '">' + ph.items.map(function (it) { return nwTileHTML(ph, it); }).join('') + '</div>';
+    }).join('');
+  }
+  function nwSwapAlt(tile) {
+    const it = NW_PHASES[0].items.filter(function (x) { return x.slot; })[0], main = tile.querySelector('.nw-main'), alt = tile.querySelector('.nw-alt');
+    const cur = main.dataset.nwTask, nxt = it.alt.filter(function (x) { return x.id !== cur; })[0], now = it.alt.filter(function (x) { return x.id === cur; })[0];
+    main.dataset.nwTask = nxt.id; main.querySelector('.nw-label').textContent = nxt.label;
+    alt.setAttribute('aria-label', 'Switch to ' + now.label); alt.title = 'Switch to ' + now.label;
+    lsSet('nw_alt4', nxt.id);
+  }
+
+  let _nwPick = null, _nwLastCur = -1, _nwSig = '';
+  function nwPhaseIdxNow() { const d = new Date(), h = d.getHours() + d.getMinutes() / 60; return h < NW_PHASES[1].from ? 0 : (h < NW_PHASES[2].from ? 1 : 2); }
+  function nwHH(h) { return String(h).padStart(2, '0') + ':00'; }
+  // Default view: the current window's list while it has work left; otherwise the earliest unfinished earlier phase
+  // (catch-up); otherwise the Nightwing overview (stats + heat map).
+  function nwDefaultView(cur, flags) {
+    if (!flags[cur]) return { idx: cur, mode: 'list' };
+    for (let i = 0; i < cur; i++) if (!flags[i]) return { idx: i, mode: 'list' };
+    return { idx: 0, mode: 'stats' };
+  }
+  function nwRenderPhase(force) {
+    const wrap = document.getElementById('nwWrap'); if (!wrap) return;
+    const arr = nwLoadToday(), cur = nwPhaseIdxNow();
+    if (_nwLastCur !== -1 && _nwLastCur !== cur) _nwPick = null;                       // a window boundary hands control back to the clock
+    _nwLastCur = cur;
+    if (_nwPick && Date.now() - _nwPick.t > 5 * 60 * 1000) _nwPick = null;             // a manual peek expires after 5 quiet minutes
+    const flags = NW_PHASES.map(function (p) { return nwPhaseDone(p, arr); });
+    const view = _nwPick ? { idx: _nwPick.idx, mode: (_nwPick.idx === 0 && flags[0]) ? 'stats' : 'list' } : nwDefaultView(cur, flags);
+    const ph = NW_PHASES[view.idx];
+    wrap.dataset.ph = ph.key;
+    const lab = wrap.querySelector('.nw-head-label'); if (lab) lab.textContent = ph.name;
+    // lists + tile states
+    wrap.querySelectorAll('#nwLists .nw-list').forEach(function (l) { l.classList.toggle('off', view.mode === 'stats' || l.dataset.phase !== ph.key); });
+    wrap.querySelectorAll('#nwLists .nw-tile').forEach(function (t) {
+      const done = t.dataset.slot ? nwSlot4Done(arr) : nwHas(arr, t.dataset.nwTask);
+      if (done) t.classList.add('nw-done', 'nw-collapsing');
     });
-    nwCheckAllDone(true);
+    const msg = document.getElementById('nwPhaseDone');
+    if (msg) { const show = view.mode === 'list' && flags[view.idx]; msg.classList.toggle('on', show); msg.textContent = show ? ph.name + ' Complete' : ''; }
+    // sub row: phase dots + one quiet caption
+    const left = nwPhaseLeft(ph, arr); let cap, warn = false;
+    if (view.mode === 'stats') { const nx = flags.indexOf(false); cap = nx === -1 ? 'Day complete' : 'Next \u00b7 ' + NW_PHASES[nx].short + ' ' + nwHH(NW_PHASES[nx].from); warn = nx !== -1; }
+    else if (flags[view.idx]) cap = 'Complete';
+    else if (view.idx === cur) cap = left + ' left \u00b7 to ' + nwHH(ph.to);
+    else if (view.idx < cur) { cap = left + ' unfinished'; warn = true; }
+    else cap = 'Opens ' + nwHH(ph.from);
+    const capEl = document.getElementById('nwSubCap'); if (capEl) { capEl.textContent = cap; capEl.classList.toggle('warn', warn); }
+    const pips = document.getElementById('nwPips');
+    if (pips) pips.innerHTML = NW_PHASES.map(function (p, i) {
+      const st = flags[i] ? 'done' : (i < cur ? 'late' : (i > cur ? 'future' : ''));
+      const tip = p.name + ' \u2014 ' + (flags[i] ? 'complete' : (i < cur ? nwPhaseLeft(p, arr) + ' unfinished' : (i > cur ? 'opens ' + nwHH(p.from) : nwPhaseLeft(p, arr) + ' left')));
+      return '<button type="button" class="nw-pip ' + st + (i === cur ? ' now' : '') + (i === view.idx ? ' on' : '') + '" data-i="' + i + '" style="--c:' + p.rgb + '" aria-label="' + tip + '" title="' + tip + '" aria-pressed="' + (i === view.idx) + '"><i></i></button>';
+    }).join('');
+    // overview mode (Nightwing complete + nothing pending in this window)
+    const sig = view.mode + view.idx + flags.join(',');
+    wrap.classList.toggle('nw-complete', view.mode === 'stats');
+    if (view.mode === 'stats' && (force || sig !== _nwSig)) { nwRenderStats(); nwAutoSplash(); }
+    _nwSig = sig;
+    ocApplyLock();
+  }
+
+  function nwApplyState() {
+    nwRenderPhase(true);
     try { nwRenderStatsPage(); } catch (e) {}
   }
 
-  function nwToggleTask(tile) {
-    const id = tile.dataset.nwTask;
-    if (!id || tile.classList.contains('nw-done')) return;
+  function nwToggleTask(tile, id) {
+    if (!id || !tile || tile.classList.contains('nw-done')) return;
     tile.classList.add('nw-done');                 // green flash immediately
     const today = nwLoadToday();
     if (today.indexOf(id) === -1) { today.push(id); nwSaveToday(today); }
     const log = nwLoadLog(); log[todayISO()] = today; nwSaveLog(log);
 
-    if (NW_TASKS.every(function (t) { return today.indexOf(t) !== -1; })) { ocApplyLock(); nwAutoSplash(); }
+    const isNight = NW_CORE.indexOf(id) !== -1 || NW_SLOT4.indexOf(id) !== -1;
+    if (isNight && nwNightComplete(today)) { ocApplyLock(); nwAutoSplash(); }
     setTimeout(function () { tile.classList.add('nw-collapsing'); }, 420);
-    setTimeout(function () { nwCheckAllDone(false); try { nwRenderStatsPage(); } catch (e) {} }, 920);
+    setTimeout(function () { nwRenderPhase(); try { nwRenderStatsPage(); } catch (e) {} }, 920);
 
     if (typeof APPS_SCRIPT_URL !== 'undefined' && APPS_SCRIPT_URL) {
       nwFetch(APPS_SCRIPT_URL + '?action=addNwCompletion&date=' + encodeURIComponent(todayISO())
@@ -2586,19 +2701,7 @@
     }
   }
 
-  function nwCheckAllDone(silent) {
-    const wrap = document.getElementById('nwWrap');
-    if (!wrap) return;
-    const allDone = NW_TASKS.every(function (id) { return nwLoadToday().indexOf(id) !== -1; });
-    if (allDone) {
-      wrap.classList.add('nw-complete');
-      nwRenderStats();
-      nwAutoSplash();
-    } else if (!silent) {
-      wrap.classList.remove('nw-complete');
-    }
-    ocApplyLock();
-  }
+  function nwCheckAllDone() { nwRenderPhase(); }
 
   // ---- weights from the Apps Script backend (PHYSIQUE ACADEMY baseline/weekly + first-tab daily) ----
   function nwLoadWeights(attempt) {
@@ -2642,11 +2745,11 @@
   let _nwDay = null, _nwSyncing = false, _nwRetried = false, _nwLastSync = 0;
   function nwResetForNewDay() {
     document.querySelectorAll('.nw-tile').forEach(function (t) { t.classList.remove('nw-done', 'nw-collapsing'); });
-    const wrap = document.getElementById('nwWrap'); if (wrap) wrap.classList.remove('nw-complete');
-    ocApplyLock();
+    _nwPick = null; _nwSig = '';
+    nwRenderPhase(true);
   }
   function nwUnion(a, b) {
-    return Array.from(new Set((a || []).concat(b || []))).filter(function (t) { return NW_TASKS.indexOf(t) !== -1; });
+    return Array.from(new Set((a || []).concat(b || []))).filter(function (t) { return NW_ALL_IDS.indexOf(t) !== -1; });
   }
   function nwFetch(url, opts) {                       // never hang forever on a cold Apps Script
     if (typeof AbortController === 'undefined') return fetch(url, opts);
@@ -2718,21 +2821,21 @@
     const todayStr = todayISO();
     let html = '';
     dates.forEach(function (iso) {
-      const didAll = NW_PREFILLED.indexOf(iso) !== -1 ||
-        !!(log[iso] && NW_TASKS.every(function (t) { return log[iso].indexOf(t) !== -1; }));
+      const didAll = NW_PREFILLED.indexOf(iso) !== -1 || nwNightComplete(log[iso]);
       let cls = 'nw-heat-cell';
       if (didAll) cls += ' earned';
       else if (iso > todayStr) cls += ' future';
       else if (iso <= todayStr && log[iso] && log[iso].length) cls += ' partial';
       else if (iso < todayStr) cls += ' missed';
+      if (!didAll && iso >= todayStr && ocDays(NW_START, iso) < NW_ACCL_DAYS) cls += ' acc';
+      if (didAll && nwPhaseDone(NW_PHASES[1], log[iso]) && nwPhaseDone(NW_PHASES[2], log[iso])) cls += ' full';
       if (iso === todayStr) cls += ' today';
       html += '<div class="' + cls + '" title="' + iso + '"></div>';
     });
     wrap.innerHTML = html;
   }
   function nwDayDone(iso, log) {
-    return NW_PREFILLED.indexOf(iso) !== -1 ||
-      !!(log[iso] && NW_TASKS.every(function (t) { return log[iso].indexOf(t) !== -1; }));
+    return NW_PREFILLED.indexOf(iso) !== -1 || nwNightComplete(log[iso]);
   }
   function nwRenderWeightGraph(elId, big) {
     const wrap = document.getElementById(elId); if (!wrap) return;
@@ -2819,10 +2922,9 @@
     return { startW: startW, goalW: goalW, currentW: currentW, lost: lost, toGo: toGo, avgWk: avgWk, projected: projected, weeksIn: weeksIn };
   }
   // ---------------- Statistics page (persistent) ----------------
-  const NW_NAMES = { 'wake-0430': 'Wake Up at 04:30', 'hydration-supps': 'Hydration & Supplements', 'training-complete': 'Full Training Complete', 'cals-protein': '1400 Cals / 120P', 'push-pull-raise': '30 / 10 / 20' };
   const NW_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function nwFmt(iso) { const d = new Date(iso + 'T12:00:00'); return NW_MON[d.getMonth()] + ' ' + d.getDate(); }
-  function nwDayTasks(iso, log) { return NW_PREFILLED.indexOf(iso) !== -1 ? NW_TASKS.slice() : nwUnion(log[iso], []); }
+  function nwDayTasks(iso, log) { return NW_PREFILLED.indexOf(iso) !== -1 ? NW_CORE.concat(['push-pull-raise']) : nwUnion(log[iso], []); }
   function nwRenderStatsPage() {
     const page = document.getElementById('nwsPage'); if (!page) return;
     const T = function (id, v) { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -2831,13 +2933,14 @@
     const dayNum = todayStr < NW_START ? 0 : (idx === -1 ? total : idx + 1);
     const weekTot = Math.ceil(total / 7), weekNum = dayNum ? Math.floor((dayNum - 1) / 7) + 1 : 0;
     const dayTasks = all.map(function (iso) { return nwDayTasks(iso, log); });
-    const perfectAt = dayTasks.map(function (a) { return a.length === NW_TASKS.length; });
+    const perfectAt = dayTasks.map(function (a) { return nwNightComplete(a); });
 
     // ---- hero ----
     T('nwsDay', dayNum ? String(dayNum) : '\u2014'); T('nwsDayOf', 'of ' + total);
     T('nwsChip', progInfo().ended ? 'Phase complete' : (dayNum ? 'Week ' + weekNum + ' of ' + weekTot : 'Starts ' + nwFmt(NW_START)));
     const bar = document.getElementById('nwsDayBar'); if (bar) bar.style.width = (dayNum / total * 100).toFixed(1) + '%';
     const left = total - dayNum;
+    accPaint('nwsAcc');
     T('nwsRemain', dayNum ? (Math.round(dayNum / total * 100) + '% complete \u00b7 ' + left + ' day' + (left === 1 ? '' : 's') + ' to go') : '');
     let perfect = 0, streak = 0, best = 0, run = 0;
     for (let i = 0; i < dayNum; i++) {
@@ -2875,6 +2978,7 @@
     T('nwsWtCap', ok ? Math.round(pct) + '% of the way to ' + ps.goalW.toFixed(0) + ' lb' : (window._nwBackendStale ? 'Redeploy Code.gs to enable weight sync' : 'Weight loading\u2026'));
     nwRenderWeightGraph('nwsGraph', true);
 
+    let fullDays = 0; all.forEach(function (iso, i) { if (iso <= todayStr && perfectAt[i] && nwPhaseDone(NW_PHASES[1], dayTasks[i]) && nwPhaseDone(NW_PHASES[2], dayTasks[i])) fullDays++; });
     // ---- calendar heat map (weekday-aligned) ----
     const dow0 = new Date(NW_START + 'T12:00:00').getDay();
     const cols = Math.floor((dow0 + total - 1) / 7) + 1;
@@ -2886,24 +2990,39 @@
       else if (iso > todayStr) cls += ' future';
       else if (k > 0) cls += ' partial';
       else if (iso < todayStr) cls += ' missed';
+      const jDone = nwPhaseDone(NW_PHASES[1], dayTasks[i]), fDone = nwPhaseDone(NW_PHASES[2], dayTasks[i]);
+      if (perfectAt[i] && jDone && fDone) cls += ' full';                               // every phase of the day complete
+      if (i < NW_ACCL_DAYS && !perfectAt[i] && iso >= todayStr) cls += ' acc';      // upcoming days in the window stay gold until earned
       if (iso === todayStr) cls += ' today';
       const dnum = parseInt(iso.slice(8), 10);
-      cal += '<div class="' + cls + '" style="grid-column:' + c + ';grid-row:' + r + '" title="' + nwFmt(iso) + ' \u00b7 ' + k + '/5"><span>' + dnum + '</span></div>';
+      cal += '<div class="' + cls + '" style="grid-column:' + c + ';grid-row:' + r + '" title="' + nwFmt(iso) + ' \u00b7 Nightwing ' + nwNightCount(dayTasks[i]) + '/5 \u00b7 Jones ' + (jDone ? '5' : NW_PHASES[1].items.filter(function (x) { return nwHas(dayTasks[i], x.id); }).length) + '/5 \u00b7 Father ' + (fDone ? '5' : NW_PHASES[2].items.filter(function (x) { return nwHas(dayTasks[i], x.id); }).length) + '/5"><span>' + dnum + '</span></div>';
       if ((dnum === 1 || i === 0) && c !== lastMonthCol) {
         months += '<span style="grid-column:' + c + '">' + NW_MON[parseInt(iso.slice(5, 7), 10) - 1] + '</span>'; lastMonthCol = c;
       }
     });
     const calEl = document.getElementById('nwsCal'); if (calEl) { calEl.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; calEl.innerHTML = cal; }
     const moEl = document.getElementById('nwsMonths'); if (moEl) { moEl.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; moEl.innerHTML = months; }
-    const calCap = document.getElementById('nwsCalCap'); if (calCap) { calCap.textContent = perfect + ' perfect \u00b7 ' + nwFmt(NW_START) + ' \u2013 ' + nwFmt(NW_END); calCap.classList.toggle('good', perfect > 0); }
+    const calCap = document.getElementById('nwsCalCap'); if (calCap) { calCap.textContent = perfect + ' perfect' + (fullDays ? ' \u00b7 ' + fullDays + ' full' : '') + ' \u00b7 ' + nwFmt(NW_START) + ' \u2013 ' + nwFmt(NW_END); calCap.classList.toggle('good', perfect > 0); }
 
     // ---- per-task consistency ----
     const elapsed = Math.max(1, dayNum);
     let th = '';
-    NW_TASKS.forEach(function (id) {
-      let n = 0; for (let i = 0; i < dayNum; i++) { if (dayTasks[i].indexOf(id) !== -1) n++; }
+    const rowsDef = [
+      { n: 'Wake Up at 04:30',        f: function (a) { return nwHas(a, 'wake-0430'); }, c: '' },
+      { n: 'Hydration & Supplements', f: function (a) { return nwHas(a, 'hydration-supps'); }, c: '' },
+      { n: 'Full Training Complete',  f: function (a) { return nwHas(a, 'training-complete'); }, c: 'orange' },
+      { n: 'Sauna / Full Hygiene',    f: nwSlot4Done, c: '' },
+      { n: 'Nutrition Fully Logged',  f: function (a) { return nwHas(a, 'cals-protein'); }, c: '' },
+      { sep: 'Other phases \u00b7 days fully complete' },
+      { n: 'Dr. Jones Dailies',       f: function (a) { return nwPhaseDone(NW_PHASES[1], a); }, c: 'orange' },
+      { n: 'Nordic Father Dailies',   f: function (a) { return nwPhaseDone(NW_PHASES[2], a); }, c: 'red' },
+      { n: 'All three phases',        f: function (a) { return nwNightComplete(a) && nwPhaseDone(NW_PHASES[1], a) && nwPhaseDone(NW_PHASES[2], a); }, c: 'gold' }
+    ];
+    rowsDef.forEach(function (r) {
+      if (r.sep) { th += '<div class="nws-sep">' + r.sep + '</div>'; return; }
+      let n = 0; for (let i = 0; i < dayNum; i++) { if (r.f(dayTasks[i])) n++; }
       const pc = dayNum ? Math.round(n / elapsed * 100) : 0;
-      th += '<div class="nws-task' + (id === 'training-complete' ? ' orange' : '') + '"><span class="nws-task-n' + (id === 'training-complete' ? ' orange' : '') + '">' + NW_NAMES[id] + '</span>'
+      th += '<div class="nws-task' + (r.c ? ' ' + r.c : '') + '"><span class="nws-task-n' + (r.c === 'orange' ? ' orange' : '') + '">' + r.n + '</span>'
           + '<span class="nws-task-v">' + n + ' / ' + dayNum + '<b>' + pc + '%</b></span><div class="nws-bar"><i style="width:' + pc + '%"></i></div></div>';
     });
     const tEl = document.getElementById('nwsTasks'); if (tEl) tEl.innerHTML = th;
@@ -3040,6 +3159,7 @@
     const pd = nwDoneInfo(), line = document.getElementById('nwdLine'), gEl = document.getElementById('nwdGraph');
     const cap = document.getElementById('nwdCap'), bar = document.getElementById('nwdBar');
     document.getElementById('nwdMsg').textContent = NW_DONE_MSG;
+    accPaint('nwdAcc');
     bar.style.width = '0%';
     _nwDoneData = !!pd; line.className = 'nwd-line';
     if (!pd) {
@@ -3089,7 +3209,7 @@
   const OC_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1My6fWDsy8EiCZ9qc_0O0yvAcdVTC-V4hTFQm7E_I07c/edit';
   const OC_NAMES = { pers: 'Personal Cascade', phd: 'PhD Cascade' };
   let _ocData = null, _ocLast = 0, _ocStale = false;
-  function ocIsUnlocked() { const t = nwLoadToday(); return NW_TASKS.every(function (id) { return t.indexOf(id) !== -1; }); }
+  function ocIsUnlocked() { return nwNightComplete(nwLoadToday()); }
   function ocApplyLock() {
     const off = document.getElementById('office'); if (!off) return;
     const un = ocIsUnlocked();
@@ -3220,9 +3340,21 @@
   }
 
   function initNightwingDailies() {
-    document.querySelectorAll('.nw-tile').forEach(function (tile) {
-      tile.addEventListener('click', function () { nwToggleTask(tile); });
+    nwBuildLists();
+    const listsEl = document.getElementById('nwLists');
+    if (listsEl) listsEl.addEventListener('click', function (e) {
+      const alt = e.target.closest('.nw-alt'); if (alt) { nwSwapAlt(alt.closest('.nw-tile')); return; }
+      const b = e.target.closest('[data-nw-task]'); if (!b) return;
+      nwToggleTask(b.closest('.nw-tile'), b.dataset.nwTask);
     });
+    const pipsEl = document.getElementById('nwPips');
+    if (pipsEl) pipsEl.addEventListener('click', function (e) {
+      const b = e.target.closest('.nw-pip'); if (!b) return; const i = +b.dataset.i;
+      _nwPick = (_nwPick && _nwPick.idx === i) ? null : { idx: i, t: Date.now() };       // tap the shown phase again to return to the clock's choice
+      nwRenderPhase(true);
+    });
+    setInterval(function () { if (!document.hidden) nwRenderPhase(); }, 30000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) nwRenderPhase(); });
     const headBtn = document.getElementById('nwHeadToggle');
     const wrap = document.getElementById('nwWrap');
     if (headBtn && wrap) {
@@ -3262,7 +3394,8 @@
   function prClock(m) { if (m == null) return '\u2014'; const h = Math.floor(m / 60), mm = Math.round(m % 60); return ((h % 12) || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
   function prF(v, d) { return (v == null || isNaN(v)) ? '\u2014' : Number(v).toFixed(d == null ? 1 : d); }
   function prEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  const PR_TILE_NAMES = { 'wake-0430': 'Wake Up at 04:30', 'hydration-supps': 'Hydration & Supplements', 'training-complete': 'Full Training Complete', 'cals-protein': 'Calories & Protein', 'push-pull-raise': '30 / 10 / 20' };
+  const PR_TILE_NAMES = { 'wake-0430': 'Wake Up at 04:30', 'hydration-supps': 'Hydration & Supplements', 'training-complete': 'Full Training Complete', 'slot4': 'Sauna / Full Hygiene', 'cals-protein': 'Nutrition Fully Logged' };
+  const PR_TILE_LEGACY = { 'wake-0430': 'Wake Up at 04:30', 'hydration-supps': 'Hydration & Supplements', 'training-complete': 'Full Training Complete', 'cals-protein': 'Calories & Protein', 'push-pull-raise': '30 / 10 / 20' };
 
   // Big weight graph: daily line, plan band + dashed target (placed at each week's check-in day), weekly markers, start/end labels.
   function prGraph(S) {
@@ -3316,9 +3449,17 @@
     h += '<div class="pr-card"><div class="pr-h">Weekly change<i>lb per week</i></div><div class="pr-bars">' + S.weekly.map(function (w) {
       const c = w.change, ht = c == null ? 3 : Math.max(3, Math.abs(c) / maxAbs * 100);
       return '<div class="pr-bar" title="Week ' + w.week + ': ' + (c == null ? 'no data' : (c <= 0 ? '' : '+') + c.toFixed(1) + ' lb') + '"><u>' + (c == null ? '' : (c <= 0 ? '\u2212' : '+') + Math.abs(c).toFixed(1)) + '</u><i class="' + (c == null ? 'na' : (c > 0 ? 'up' : '')) + '" style="height:' + ht + '%"></i><em>W' + w.week + '</em></div>'; }).join('') + '</div></div>';
-    h += '<div class="pr-two"><div class="pr-card"><div class="pr-h">Adherence<i>' + S.adherence.tilesDone + ' of ' + S.adherence.tilesPossible + ' tiles</i></div>' + Object.keys(PR_TILE_NAMES).map(function (id) {
-      const n = (S.adherence.perTile && S.adherence.perTile[id]) || 0, pc = S.daysElapsed ? Math.round(n / S.daysElapsed * 100) : 0;
-      return '<div class="pr-tile"><span>' + PR_TILE_NAMES[id] + '</span><b>' + n + ' / ' + S.daysElapsed + '</b><div class="pr-meter"><i style="width:' + pc + '%"></i></div></div>'; }).join('')
+    h += '<div class="pr-two"><div class="pr-card"><div class="pr-h">Adherence<i>' + S.adherence.tilesDone + ' of ' + S.adherence.tilesPossible + ' tiles</i></div>' + (function () {
+        const pt = S.adherence.perTile || {}, nm = ('slot4' in pt) ? PR_TILE_NAMES : PR_TILE_LEGACY;
+        let rows = Object.keys(nm).filter(function (id) { return id in pt; }).map(function (id) {
+          const n = pt[id] || 0, pc = S.daysElapsed ? Math.round(n / S.daysElapsed * 100) : 0;
+          return '<div class="pr-tile"><span>' + nm[id] + '</span><b>' + n + ' / ' + S.daysElapsed + '</b><div class="pr-meter"><i style="width:' + pc + '%"></i></div></div>'; }).join('');
+        const ph = S.adherence.phases;
+        if (ph) rows += [['Dr. Jones Dailies', ph.jones], ['Nordic Father Dailies', ph.father], ['All three phases', ph.full]].map(function (r) {
+          const n = r[1] || 0, pc = S.daysElapsed ? Math.round(n / S.daysElapsed * 100) : 0;
+          return '<div class="pr-tile"><span>' + r[0] + ' <small style="opacity:.55">\u00b7 days complete</small></span><b>' + n + ' / ' + S.daysElapsed + '</b><div class="pr-meter"><i style="width:' + pc + '%"></i></div></div>'; }).join('');
+        return rows;
+      })()
       + '</div><div class="pr-card"><div class="pr-h">The whole phase</div><div class="pr-kv">'
       + '<span>Starting weight</span><b>' + prF(S.weight.start) + ' lb</b><span>Final weight</span><b>' + prF(S.weight.end) + ' lb</b><span>Goal</span><b>' + prF(S.weight.goal, 0) + ' lb</b>'
       + '<span>Highest</span><b>' + (S.weight.high ? prF(S.weight.high.w) + ' lb \u00b7 day ' + S.weight.high.day : '\u2014') + '</b><span>Lowest</span><b>' + (S.weight.low ? prF(S.weight.low.w) + ' lb \u00b7 day ' + S.weight.low.day : '\u2014') + '</b>'
@@ -3390,95 +3531,6 @@
 
 
   // ============================================================
-  // OFFICE DAILY CHECKLIST — visual only. Tiles vanish when clicked; everything regenerates tomorrow.
-  // State = today's schedule + which items are done. Kept on-device for instant paint and mirrored to one
-  // overwritten sheet row (NW_OfficeToday) so phone and desktop agree. No history is ever stored.
-  // ============================================================
-  const OCD_SCHED = {
-    idc:   { name: 'Infectious Diseases',        cls: 'oc-g' },
-    asp:   { name: 'Antimicrobial Stewardship',  cls: 'oc-r' },
-    pharm: { name: 'Pharm Supervisor',           cls: 'nw-training' },
-    off:   { name: 'Day Off',                    cls: '' }
-  };
-  const OCD_DAY = {
-    idc: [['review', 'Review All Patients'], ['meet', 'Attend All Meetings'], ['chat', 'Secure Group Chat']],
-    asp: [['lists', 'Setup All Lists'], ['review', 'Review All Patients'], ['meet', 'Attend All Meetings'], ['db', 'Database & Clear Lists']]
-  };
-  const OCD_EVERY = [['rev-sched', 'Review Schedule'], ['inbox', 'Inboxes Cleared'], ['phone', 'Phone Away at Home']];
-  let OCD = { d: '', s: '', done: [], t: 0 };
-
-  function ocdLoad() {
-    let o = null; try { o = JSON.parse(lsGet('oc_daily') || 'null'); } catch (e) {}
-    OCD = (o && o.d === todayISO()) ? { d: o.d, s: o.s || '', done: o.done || [], t: o.t || 0 } : { d: todayISO(), s: '', done: [], t: 0 };
-  }
-  function ocdSave(push) {
-    lsSet('oc_daily', JSON.stringify(OCD));
-    if (push) { OCD.t = Date.now(); lsSet('oc_daily', JSON.stringify(OCD)); ocdPush(); }
-  }
-  function ocdPush() {
-    if (typeof APPS_SCRIPT_URL === 'undefined' || !APPS_SCRIPT_URL) return;
-    nwFetch(APPS_SCRIPT_URL + '?action=setOfficeDay&date=' + encodeURIComponent(OCD.d) + '&s=' + encodeURIComponent(OCD.s) + '&done=' + encodeURIComponent(OCD.done.join(',')) + '&t=' + OCD.t + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
-  }
-  function ocdPull() {
-    if (typeof APPS_SCRIPT_URL === 'undefined' || !APPS_SCRIPT_URL) return;
-    if (OCD.d !== todayISO()) { ocdLoad(); ocdRender(); }                      // page left open past midnight
-    nwFetch(APPS_SCRIPT_URL + '?action=getOfficeDay&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (j) {
-        if (!j || j.ok !== true || j.date !== OCD.d) return;                     // server holds another day → ignore (stale)
-        const before = JSON.stringify(OCD);
-        j.done.forEach(function (d) { if (OCD.done.indexOf(d) === -1) OCD.done.push(d); });
-        if (j.t > OCD.t) { OCD.s = j.schedule; OCD.t = j.t; }
-        if (JSON.stringify(OCD) !== before) { ocdSave(false); ocdRender(); }
-      }).catch(function () {});
-  }
-  function ocdItems() {
-    const day = OCD.s && OCD_DAY[OCD.s] ? OCD_DAY[OCD.s].map(function (x) { return { id: OCD.s + ':' + x[0], label: x[1], cls: OCD_SCHED[OCD.s].cls }; }) : [];
-    const head = OCD.s ? day : [{ id: '@select', label: 'Select a Schedule', cls: 'nw-training' }];
-    return head.concat(OCD_EVERY.map(function (x) { return { id: x[0], label: x[1], cls: '' }; }));
-  }
-  function ocdTile(it) {
-    return '<button type="button" class="nw-tile ' + it.cls + '" data-ocd="' + it.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + it.label + '</span></button>';
-  }
-  function ocdRender() {
-    const el = document.getElementById('ocDaily'); if (!el) return;
-    const left = ocdItems().filter(function (it) { return it.id === '@select' || OCD.done.indexOf(it.id) === -1; });
-    let h = '<div class="ocd-top"><span class="ocd-k">' + (OCD.s ? OCD_SCHED[OCD.s].name : 'Office Hours') + '</span>' + (OCD.s ? '<button type="button" class="ocd-chg" id="ocdChg">Change</button>' : '') + '</div>';
-    h += left.length ? '<div class="ocd-list">' + left.map(ocdTile).join('') + '</div>' : '<div class="ocd-done">Office Hours Complete</div>';
-    el.innerHTML = h;
-  }
-  function ocdPick() {
-    const m = document.getElementById('ocModal'), b = document.getElementById('ocModalBox'); if (!m || !b) return;
-    b.innerHTML = '<div class="ocd-k">Select a Schedule</div>' + Object.keys(OCD_SCHED).map(function (k) {
-      return '<button type="button" class="nw-tile ' + OCD_SCHED[k].cls + '" data-ocd-pick="' + k + '"><span class="nw-label">' + OCD_SCHED[k].name + '</span></button>'; }).join('');
-    m.classList.add('on');
-  }
-  function ocdClosePick() { const m = document.getElementById('ocModal'); if (m) m.classList.remove('on'); }
-  function ocdInit() {
-    ocdLoad(); ocdRender();
-    const el = document.getElementById('ocDaily'), m = document.getElementById('ocModal'); if (!el || !m) return;
-    el.addEventListener('click', function (e) {
-      if (e.target.closest('#ocdChg')) { ocdPick(); return; }
-      const t = e.target.closest('[data-ocd]'); if (!t || t.classList.contains('nw-done')) return;
-      const id = t.dataset.ocd;
-      if (id === '@select') { ocdPick(); return; }
-      t.classList.add('nw-done');
-      OCD.done.push(id); ocdSave(true);
-      setTimeout(function () { t.classList.add('nw-collapsing'); }, 420);
-      setTimeout(ocdRender, 900);
-    });
-    m.addEventListener('click', function (e) {
-      const p = e.target.closest('[data-ocd-pick]');
-      if (p) { OCD.s = p.dataset.ocdPick; ocdSave(true); ocdClosePick(); ocdRender(); }
-      else if (e.target === m) ocdClosePick();
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') ocdClosePick(); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) ocdPull(); });
-    setInterval(ocdPull, 60000);
-    ocdPull();
-  }
-
-  // ============================================================
   // BOOT
   // ============================================================
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -3493,7 +3545,6 @@
   progRefresh();
   loadStewardCount();
   initNightwingDailies();
-  ocdInit();
   (function () { const b = document.getElementById('nwsArchiveBtn'); if (b) b.addEventListener('click', prOpenArchive); })();
   loadDomainsCSV();
   updateDesksNav();
