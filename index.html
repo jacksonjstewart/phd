@@ -535,6 +535,15 @@
   .nw-tile.nw-training .nw-box { border-color: rgba(230,140,40,0.75); }
   .nw-tile.nw-training:hover { border-color: #ffb869; box-shadow: 0 0 16px rgba(230,140,40,0.3); }
   /* Dr. Jones (orange) + Nordic Father (red) tile themes — same shape, different light */
+  /* day-off hint: small (i) at the right edge, weekends only; hover (desktop) or tap (phone) covers the tile with the note */
+  .nw-tile { position: relative; }
+  .nw-info, .nw-tip { display: none; }
+  .nw-wrap.wkend .nw-info { display: flex; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; align-items: center; justify-content: center; font: italic 600 9px/1 var(--serif); color: rgba(var(--phb),0.75); text-transform: none; letter-spacing: 0; }
+  .nw-wrap.wkend .nw-info::before { content: ''; position: absolute; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(var(--ph),0.6); }
+  .nw-wrap.wkend .nw-info:hover { color: rgb(var(--phb)); }
+  .nw-wrap.wkend .nw-tip { display: flex; position: absolute; inset: 0; z-index: 3; align-items: center; justify-content: center; padding: 4px 12px; border-radius: 9px; text-align: center;
+    background: rgba(6,14,38,0.97); border: 1px solid rgba(var(--ph),0.7); color: var(--text); font-size: 8.5px; line-height: 1.45; letter-spacing: 0.05em; text-transform: none; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 160ms ease; }
+  .nw-wrap.wkend .nw-info:hover ~ .nw-tip, .nw-wrap.wkend .nw-tile.tip .nw-tip { opacity: 1; visibility: visible; }
   .nw-tile.th-o { border-color: rgba(230,140,40,0.5); color: #ffd08e; text-shadow: 0 0 10px rgba(255,170,80,0.35); }
   .nw-tile.th-o .nw-box { border-color: rgba(230,140,40,0.75); }
   .nw-tile.th-o:hover { border-color: #ffb869; box-shadow: 0 0 16px rgba(230,140,40,0.3); }
@@ -2448,13 +2457,13 @@
   const NW_SLOT4 = ['sauna', 'hygiene', 'push-pull-raise'];          // item 4 = Sauna OR Full Hygiene ('push-pull-raise' = retired tile, still counts on old days)
   const NW_PHASES = [
     { key: 'night',  name: 'Nightwing Dailies',     short: 'Nightwing',     from: 0,  to: 8,  rgb: '79,214,214', cls: '', items: [
-        { id: 'wake-0430', label: 'Wake Up at 04:30' }, { id: 'hydration-supps', label: 'Hydration & Supplements' },
+        { id: 'wake-0430', label: 'Wake Up at 04:30', tip: 'A later wake-up counts on a day off.' }, { id: 'hydration-supps', label: 'Hydration & Supplements' },
         { id: 'training-complete', label: 'Full Training Complete', cls: 'nw-training' },
         { slot: 'slot4', alt: [{ id: 'sauna', label: 'Sauna' }, { id: 'hygiene', label: 'Full Hygiene Routine' }] },
         { id: 'cals-protein', label: 'Nutrition Fully Logged' } ] },
     { key: 'jones',  name: 'Dr. Jones Dailies',     short: 'Dr. Jones',     from: 8,  to: 16, rgb: '230,140,40', cls: 'th-o', items: [
         { id: 'jn-inbox', label: 'Inboxes Cleared' }, { id: 'jn-finance', label: 'Rapid Finance Check' }, { id: 'jn-schedule', label: 'Review Schedule' },
-        { id: 'jn-canvas', label: 'Canvas Cleared' }, { id: 'jn-journal', label: 'Journal Updated' } ] },
+        { id: 'jn-canvas', label: 'Canvas Cleared' }, { id: 'jn-journal', label: 'Journal Updated', tip: 'Review the journal and schedule at least one item for a weekday slot.' } ] },
     { key: 'father', name: 'Nordic Father Dailies', short: 'Nordic Father', from: 16, to: 24, rgb: '230,90,80',  cls: 'th-r', items: [
         { id: 'nf-phone', label: 'Discard the Phone' }, { id: 'nf-workout', label: 'Evening Workout' }, { id: 'nf-nutrition', label: 'Nutrition Complete' },
         { id: 'nf-ritual', label: 'Ritual of Attention' }, { id: 'nf-tidy', label: 'Tidy Up' } ] }
@@ -2581,7 +2590,8 @@
       return '<div class="nw-tile nw-t4" data-slot="' + it.slot + '"><button type="button" class="nw-main" data-nw-task="' + a.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + a.label + '</span></button>'
            + '<button type="button" class="nw-alt" aria-label="Switch to ' + o.label + '" title="Switch to ' + o.label + '">&#8644;</button></div>';
     }
-    return '<button type="button" class="nw-tile ' + (it.cls || ph.cls || '') + '" data-nw-task="' + it.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + it.label + '</span></button>';
+    return '<button type="button" class="nw-tile ' + (it.cls || ph.cls || '') + '" data-nw-task="' + it.id + '"><span class="nw-box" aria-hidden="true"></span><span class="nw-label">' + it.label + '</span>'
+         + (it.tip ? '<span class="nw-info" title="' + it.tip + '" aria-label="' + it.tip + '">i</span><span class="nw-tip">' + it.tip + '</span>' : '') + '</button>';
   }
   function nwBuildLists() {
     const host = document.getElementById('nwLists'); if (!host) return;
@@ -2614,9 +2624,10 @@
     _nwLastCur = cur;
     if (_nwPick && Date.now() - _nwPick.t > 5 * 60 * 1000) _nwPick = null;             // a manual peek expires after 5 quiet minutes
     const flags = NW_PHASES.map(function (p) { return nwPhaseDone(p, arr); });
-    const view = _nwPick ? { idx: _nwPick.idx, mode: (_nwPick.idx === 0 && flags[0]) ? 'stats' : 'list' } : nwDefaultView(cur, flags);
+    const view = _nwPick ? { idx: _nwPick.idx, mode: 'list' } : nwDefaultView(cur, flags);       // stats/heat map come only from the default view: everything due so far is done
     const ph = NW_PHASES[view.idx];
     wrap.dataset.ph = ph.key;
+    const dow = new Date().getDay(); wrap.classList.toggle('wkend', dow === 0 || dow === 6);   // day-off hints (info icons) show on Sat/Sun only
     const lab = wrap.querySelector('.nw-head-label'); if (lab) lab.textContent = ph.name;
     // lists + tile states
     wrap.querySelectorAll('#nwLists .nw-list').forEach(function (l) { l.classList.toggle('off', view.mode === 'stats' || l.dataset.phase !== ph.key); });
@@ -2643,7 +2654,7 @@
     // overview mode (Nightwing complete + nothing pending in this window)
     const sig = view.mode + view.idx + flags.join(',');
     wrap.classList.toggle('nw-complete', view.mode === 'stats');
-    if (view.mode === 'stats' && (force || sig !== _nwSig)) { nwRenderStats(); nwAutoSplash(); }
+    if (view.mode === 'stats' && (force || sig !== _nwSig)) nwRenderStats();      // the weight splash is Nightwing-only: see nwToggleTask / nwLoadWeights
     _nwSig = sig;
     ocApplyLock();
   }
@@ -2702,7 +2713,7 @@
         window._nwBackendPD = window._physiqueData;
         nwRenderStats();
         if (_nwDoneOpen && !_nwDoneData) nwBuildDone();
-        else if (document.getElementById('nwWrap').classList.contains('nw-complete')) nwAutoSplash();
+        else if (nwNightComplete(nwLoadToday())) nwAutoSplash();
       })
       .catch(function () { if (attempt < 2) setTimeout(function () { nwLoadWeights(attempt + 1); }, 4000); else nwSyncDot(false, 'Sync Failed'); });
   }
@@ -3315,12 +3326,17 @@
     const listsEl = document.getElementById('nwLists');
     if (listsEl) listsEl.addEventListener('click', function (e) {
       const alt = e.target.closest('.nw-alt'); if (alt) { nwSwapAlt(alt.closest('.nw-tile')); return; }
+      const open = listsEl.querySelector('.nw-tile.tip'), inf = e.target.closest('.nw-info');
+      if (open && !(inf && inf.closest('.nw-tile') === open)) open.classList.remove('tip');
+      if (inf) { inf.closest('.nw-tile').classList.toggle('tip'); return; }               // tap (phone) / click: show what counts
       const b = e.target.closest('[data-nw-task]'); if (!b) return;
       nwToggleTask(b.closest('.nw-tile'), b.dataset.nwTask);
     });
     const pipsEl = document.getElementById('nwPips');
     if (pipsEl) pipsEl.addEventListener('click', function (e) {
       const b = e.target.closest('.nw-pip'); if (!b) return; const i = +b.dataset.i;
+      const flagsNow = NW_PHASES.map(function (p) { return nwPhaseDone(p, nwLoadToday()); });
+      if (flagsNow[i] && !(_nwPick && _nwPick.idx === i)) return;                         // a finished phase is a dead end: nothing to do there
       _nwPick = (_nwPick && _nwPick.idx === i) ? null : { idx: i, t: Date.now() };       // tap the shown phase again to return to the clock's choice
       nwRenderPhase(true);
     });
